@@ -1,44 +1,62 @@
-import SearchForm from '../SearchForm/SearchForm';
+import { useQuery } from '@tanstack/react-query';
+import { fetchPerson } from '../../services/personService';
 import { useState } from 'react';
-import ArticlesList from '../ArticlesList/ArticlesList';
-import type { Article } from '../../types/article';
-import { fetchArticles } from '../../services/articleService';
-import OrderForm from '../OrderForm/OrderForm';
 
 export default function App() {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [isLoading, setLoading] = useState(false);
-  const [isError, setIsError] = useState(false);
-  const [isOrderForm, setIsOrderForm] = useState(false);
+  const [count, setCount] = useState(1);
+  const [characterId, setCharacterId] = useState('');
+  const [isCount, setIsCount] = useState(false);
+  const [isCharacterId, setIsCharacterId] = useState(false);
 
-  const toggleOrderForm = () => setIsOrderForm(!isOrderForm);
+  const { data, error, isLoading, isError } = useQuery({
+    queryKey: ['person', count],
+    queryFn: () => fetchPerson(count),
+  });
 
-  const handleSearch = async (topic: string) => {
-    // Тут будемо виконувати HTTP-запит
-    try {
-      setLoading(true);
-      setIsError(false);
-      const data = await fetchArticles(topic);
-      // console.log(data);
-      setArticles(data);
-    } catch {
-      setIsError(true);
-    } finally {
-      setLoading(false);
-    }
+  const {
+    data: dataChar,
+    error: errorChar,
+    isLoading: isLoadingChar,
+    isError: isErrorChar,
+  } = useQuery({
+    queryKey: ['character', characterId],
+    queryFn: () => fetchPerson(characterId),
+    enabled: characterId !== '',
+  });
+
+  const handleSearch = (formData: FormData) => {
+    const id = formData.get('id') as string;
+    setCharacterId(id);
+    setIsCharacterId(true);
+    setIsCount(false);
+    setCount(Number(id)); //Дополнительно меняет счётчик, что бы нажатие NextCaharcter срабатывало с текущего ID
   };
 
   return (
     <>
-      <button type="button" onClick={toggleOrderForm}>
-        {isOrderForm ? 'Скрыть Форму Заказа' : 'Показать Форму заказа'}
+      <form action={handleSearch}>
+        <input type="text" name="id" placeholder="Enter character ID" />
+        <button type="submit">Search</button>
+      </form>
+      <button
+        onClick={() => {
+          setCount(count + 1);
+          setIsCount(true);
+          setIsCharacterId(false);
+        }}
+      >
+        Get next character
       </button>
-      {isOrderForm && <OrderForm />}
 
-      <SearchForm onSubmit={handleSearch} />
-      {isLoading && <p>Please wait...</p>}
-      {isError && <p>Something went wrong...</p>}
-      {articles.length > 0 && <ArticlesList items={articles} />}
+      {isLoading && <p>Loading...</p>}
+      {isError && <p>An error occurred: {error.message}</p>}
+      {data && isCount && <pre>{JSON.stringify(data, null, 2)}</pre>}
+
+      {isLoadingChar && <p>Loading...</p>}
+      {isErrorChar && <p>An error occurred: {errorChar.message}</p>}
+      {dataChar && isCharacterId && (
+        <pre>{JSON.stringify(dataChar, null, 2)}</pre>
+      )}
     </>
   );
 }

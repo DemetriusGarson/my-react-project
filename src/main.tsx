@@ -1,13 +1,19 @@
 // import React from 'react';
 import ReactDOM from 'react-dom/client';
 // import App from './components/App/App';
-// import App2Effect from './components/App2Effect/App2Effect';
-import App3StrictMode from './components/App3StrictMode/App3StrictMode';
+// import App2Pagination from './components/App2Pagination/App2Pagination';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import App3InfiniteQuery from './components/App3InfiteQuery/App3InfiteQuery';
+
+const queryClient = new QueryClient();
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  // <App />
-  // <App2Effect/>
-  // <React.StrictMode>
-  <App3StrictMode />
-  // </React.StrictMode>
+  <QueryClientProvider client={queryClient}>
+    {/* <App /> */}
+    {/* <App2Pagination /> */}
+    <App3InfiniteQuery />
+    <ReactQueryDevtools initialIsOpen={false} />
+  </QueryClientProvider>
 );
