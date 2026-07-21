@@ -3,15 +3,24 @@ import axios from 'axios';
 
 export default function AppEffect2() {
   const [person, setPerson] = useState(null);
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(0);
   useEffect(() => {
     console.log('Effect ran!');
 
     async function fetchCharacter() {
-      const response = await axios.get(
-        `https://swapi.info/api/people/${count}`
-      );
-      setPerson(response.data);
+      if (count === 0) {
+        const newCount = count + 1;
+        // const response = await axios.get(
+        //   `https://swapi.info/api/people/${newCount}`
+        // );
+        // setPerson(response.data);
+        setCount(newCount);
+      } else {
+        const response = await axios.get(
+          `https://swapi.info/api/people/${count}`
+        );
+        setPerson(response.data);
+      }
     }
     fetchCharacter();
   }, [count]);
